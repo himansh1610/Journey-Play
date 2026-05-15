@@ -3,20 +3,44 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: JourneyPlay API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: operators
+    description: Travel operator management
+  - name: routes
+    description: Route management
+  - name: journeys
+    description: Journey management
+  - name: tickets
+    description: Ticket and QR management
+  - name: content
+    description: Content package management
+  - name: businesses
+    description: Local business management
+  - name: ads
+    description: Advertisement management
+  - name: sessions
+    description: Journey session management
+  - name: analytics
+    description: Analytics and reporting
+  - name: plans
+    description: Subscription plan management
+  - name: recommendations
+    description: AI recommendations
+  - name: auth
+    description: Authentication
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +48,1062 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── OPERATORS ───────────────────────────────────────────────
+  /operators:
+    get:
+      operationId: listOperators
+      tags: [operators]
+      summary: List all operators
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: plan
+          in: query
+          schema:
+            type: string
+        - name: state
+          in: query
+          schema:
+            type: string
+        - name: is_active
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of operators
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Operator"
+    post:
+      operationId: createOperator
+      tags: [operators]
+      summary: Create a new operator
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OperatorInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Operator"
+
+  /operators/{id}:
+    get:
+      operationId: getOperator
+      tags: [operators]
+      summary: Get operator by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Operator
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Operator"
+    patch:
+      operationId: updateOperator
+      tags: [operators]
+      summary: Update operator
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OperatorUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Operator"
+    delete:
+      operationId: deleteOperator
+      tags: [operators]
+      summary: Delete operator
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /operators/{id}/stats:
+    get:
+      operationId: getOperatorStats
+      tags: [operators]
+      summary: Get operator dashboard stats
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Operator stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OperatorStats"
+
+  # ─── ROUTES ──────────────────────────────────────────────────
+  /routes:
+    get:
+      operationId: listRoutes
+      tags: [routes]
+      summary: List routes
+      parameters:
+        - name: operator_id
+          in: query
+          schema:
+            type: string
+        - name: is_active
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of routes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Route"
+    post:
+      operationId: createRoute
+      tags: [routes]
+      summary: Create a route
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RouteInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Route"
+
+  /routes/{id}:
+    get:
+      operationId: getRoute
+      tags: [routes]
+      summary: Get route by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Route
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Route"
+    patch:
+      operationId: updateRoute
+      tags: [routes]
+      summary: Update route
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RouteUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Route"
+    delete:
+      operationId: deleteRoute
+      tags: [routes]
+      summary: Delete route
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── JOURNEYS ────────────────────────────────────────────────
+  /journeys:
+    get:
+      operationId: listJourneys
+      tags: [journeys]
+      summary: List journeys
+      parameters:
+        - name: operator_id
+          in: query
+          schema:
+            type: string
+        - name: route_id
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: date_from
+          in: query
+          schema:
+            type: string
+        - name: date_to
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of journeys
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Journey"
+    post:
+      operationId: createJourney
+      tags: [journeys]
+      summary: Create a journey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JourneyInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Journey"
+
+  /journeys/{id}:
+    get:
+      operationId: getJourney
+      tags: [journeys]
+      summary: Get journey by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Journey
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Journey"
+    patch:
+      operationId: updateJourney
+      tags: [journeys]
+      summary: Update journey
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JourneyUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Journey"
+
+  # ─── TICKETS ─────────────────────────────────────────────────
+  /tickets:
+    get:
+      operationId: listTickets
+      tags: [tickets]
+      summary: List tickets
+      parameters:
+        - name: operator_id
+          in: query
+          schema:
+            type: string
+        - name: journey_id
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of tickets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ticket"
+    post:
+      operationId: createTicket
+      tags: [tickets]
+      summary: Issue a ticket (generates QR)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TicketInput"
+      responses:
+        "201":
+          description: Created with QR token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ticket"
+
+  /tickets/{id}:
+    get:
+      operationId: getTicket
+      tags: [tickets]
+      summary: Get ticket by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Ticket
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ticket"
+    patch:
+      operationId: updateTicket
+      tags: [tickets]
+      summary: Update ticket status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TicketUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ticket"
+
+  /tickets/stats:
+    get:
+      operationId: getTicketStats
+      tags: [tickets]
+      summary: Get ticket statistics for an operator
+      parameters:
+        - name: operator_id
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Ticket stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TicketStats"
+
+  /tickets/verify-qr:
+    post:
+      operationId: verifyQrToken
+      tags: [tickets]
+      summary: Verify a QR token and activate journey session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QrVerifyInput"
+      responses:
+        "200":
+          description: Verified session info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QrVerifyResult"
+
+  # ─── CONTENT PACKAGES ────────────────────────────────────────
+  /content-packages:
+    get:
+      operationId: listContentPackages
+      tags: [content]
+      summary: List content packages
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: language
+          in: query
+          schema:
+            type: string
+        - name: is_free
+          in: query
+          schema:
+            type: boolean
+        - name: is_active
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of content packages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ContentPackage"
+    post:
+      operationId: createContentPackage
+      tags: [content]
+      summary: Create content package
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContentPackageInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentPackage"
+
+  /content-packages/{id}:
+    get:
+      operationId: getContentPackage
+      tags: [content]
+      summary: Get content package by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Content package
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentPackage"
+    patch:
+      operationId: updateContentPackage
+      tags: [content]
+      summary: Update content package
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContentPackageUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentPackage"
+    delete:
+      operationId: deleteContentPackage
+      tags: [content]
+      summary: Delete content package
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── BUSINESSES ──────────────────────────────────────────────
+  /businesses:
+    get:
+      operationId: listBusinesses
+      tags: [businesses]
+      summary: List businesses
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: city
+          in: query
+          schema:
+            type: string
+        - name: is_verified
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of businesses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Business"
+    post:
+      operationId: createBusiness
+      tags: [businesses]
+      summary: Create a business
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BusinessInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Business"
+
+  /businesses/{id}:
+    get:
+      operationId: getBusiness
+      tags: [businesses]
+      summary: Get business by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Business
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Business"
+    patch:
+      operationId: updateBusiness
+      tags: [businesses]
+      summary: Update business
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BusinessUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Business"
+
+  /businesses/{id}/verify:
+    post:
+      operationId: verifyBusiness
+      tags: [businesses]
+      summary: Verify a business
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Business"
+
+  /businesses/{id}/stats:
+    get:
+      operationId: getBusinessStats
+      tags: [businesses]
+      summary: Get business dashboard stats
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Business stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BusinessStats"
+
+  # ─── ADS ─────────────────────────────────────────────────────
+  /ads:
+    get:
+      operationId: listAds
+      tags: [ads]
+      summary: List ads
+      parameters:
+        - name: business_id
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of ads
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ad"
+    post:
+      operationId: createAd
+      tags: [ads]
+      summary: Create an ad
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ad"
+
+  /ads/{id}:
+    get:
+      operationId: getAd
+      tags: [ads]
+      summary: Get ad by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Ad
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ad"
+    patch:
+      operationId: updateAd
+      tags: [ads]
+      summary: Update ad
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ad"
+
+  # ─── SESSIONS ────────────────────────────────────────────────
+  /sessions:
+    get:
+      operationId: listSessions
+      tags: [sessions]
+      summary: List journey sessions
+      parameters:
+        - name: operator_id
+          in: query
+          schema:
+            type: string
+        - name: journey_id
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/JourneySession"
+    post:
+      operationId: createSession
+      tags: [sessions]
+      summary: Create a journey session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JourneySession"
+
+  /sessions/{id}:
+    get:
+      operationId: getSession
+      tags: [sessions]
+      summary: Get session by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JourneySession"
+    patch:
+      operationId: updateSession
+      tags: [sessions]
+      summary: Update session (time tracking, upgrades)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JourneySession"
+
+  # ─── ANALYTICS ───────────────────────────────────────────────
+  /analytics/platform:
+    get:
+      operationId: getPlatformAnalytics
+      tags: [analytics]
+      summary: Get platform-wide analytics (admin)
+      responses:
+        "200":
+          description: Platform analytics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformAnalytics"
+
+  /analytics/operator/{id}:
+    get:
+      operationId: fetchOperatorAnalytics
+      tags: [analytics]
+      summary: Get operator analytics
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Operator analytics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OperatorAnalytics"
+
+  /analytics/business/{id}:
+    get:
+      operationId: getBusinessAnalytics
+      tags: [analytics]
+      summary: Get business analytics
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Business analytics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BusinessAnalytics"
+
+  # ─── PLANS ───────────────────────────────────────────────────
+  /plans:
+    get:
+      operationId: listPlans
+      tags: [plans]
+      summary: List subscription plans
+      responses:
+        "200":
+          description: List of plans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Plan"
+    post:
+      operationId: createPlan
+      tags: [plans]
+      summary: Create/update plan config
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlanInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plan"
+
+  /plans/{id}:
+    patch:
+      operationId: updatePlan
+      tags: [plans]
+      summary: Update plan
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlanUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plan"
+
+  # ─── RECOMMENDATIONS ─────────────────────────────────────────
+  /recommendations:
+    get:
+      operationId: getRecommendations
+      tags: [recommendations]
+      summary: Get recommendations for a session/route
+      parameters:
+        - name: session_id
+          in: query
+          schema:
+            type: string
+        - name: route_id
+          in: query
+          schema:
+            type: string
+        - name: type
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of recommendations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Recommendation"
+
+  # ─── AUTH ────────────────────────────────────────────────────
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Log in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResult"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResult"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Log out
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +1111,1051 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required: [success]
+
+    # ─── PROFILE ───────────────────────────────────────────────
+    Profile:
+      type: object
+      properties:
+        id:
+          type: string
+        full_name:
+          type: string
+        phone:
+          type: ["string", "null"]
+        email:
+          type: string
+        role:
+          type: string
+          enum: [super_admin, operator_admin, operator_staff, business_owner, traveler]
+        avatar_url:
+          type: ["string", "null"]
+        operator_id:
+          type: ["string", "null"]
+        business_id:
+          type: ["string", "null"]
+        created_at:
+          type: string
+      required: [id, full_name, email, role, created_at]
+
+    # ─── AUTH ───────────────────────────────────────────────────
+    LoginInput:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required: [email, password]
+
+    RegisterInput:
+      type: object
+      properties:
+        full_name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+          enum: [operator_admin, business_owner, traveler]
+      required: [full_name, email, password, role]
+
+    AuthResult:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/Profile"
+        token:
+          type: string
+      required: [user, token]
+
+    # ─── OPERATOR ──────────────────────────────────────────────
+    Operator:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+          enum: [bus, train, airline, tourism, agency, hotel]
+        logo_url:
+          type: ["string", "null"]
+        contact_email:
+          type: ["string", "null"]
+        contact_phone:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        city:
+          type: ["string", "null"]
+        state:
+          type: ["string", "null"]
+        gstin:
+          type: ["string", "null"]
+        plan:
+          type: string
+          enum: [starter, growth, enterprise]
+        plan_expires_at:
+          type: ["string", "null"]
+        is_active:
+          type: boolean
+        total_routes:
+          type: integer
+        total_journeys:
+          type: integer
+        created_at:
+          type: string
+      required: [id, name, type, plan, is_active, total_routes, total_journeys, created_at]
+
+    OperatorInput:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [bus, train, airline, tourism, agency, hotel]
+        logo_url:
+          type: string
+        contact_email:
+          type: string
+        contact_phone:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        gstin:
+          type: string
+        plan:
+          type: string
+          enum: [starter, growth, enterprise]
+      required: [name, type]
+
+    OperatorUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        logo_url:
+          type: string
+        contact_email:
+          type: string
+        contact_phone:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        gstin:
+          type: string
+        plan:
+          type: string
+          enum: [starter, growth, enterprise]
+        plan_expires_at:
+          type: string
+        is_active:
+          type: boolean
+
+    OperatorStats:
+      type: object
+      properties:
+        active_journeys_today:
+          type: integer
+        travelers_this_month:
+          type: integer
+        revenue_this_month:
+          type: number
+        qr_scans_today:
+          type: integer
+        travelers_growth_pct:
+          type: number
+        daily_sessions:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyMetric"
+        content_breakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryMetric"
+        top_routes:
+          type: array
+          items:
+            $ref: "#/components/schemas/RouteMetric"
+        recent_payments:
+          type: array
+          items:
+            $ref: "#/components/schemas/PaymentSummary"
+      required: [active_journeys_today, travelers_this_month, revenue_this_month, qr_scans_today, travelers_growth_pct, daily_sessions, content_breakdown, top_routes, recent_payments]
+
+    # ─── ROUTE ─────────────────────────────────────────────────
+    Route:
+      type: object
+      properties:
+        id:
+          type: string
+        operator_id:
+          type: string
+        name:
+          type: string
+        origin_city:
+          type: string
+        destination_city:
+          type: string
+        origin_lat:
+          type: ["number", "null"]
+        origin_lng:
+          type: ["number", "null"]
+        destination_lat:
+          type: ["number", "null"]
+        destination_lng:
+          type: ["number", "null"]
+        distance_km:
+          type: ["integer", "null"]
+        duration_minutes:
+          type: ["integer", "null"]
+        vehicle_type:
+          type: ["string", "null"]
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+      required: [id, operator_id, name, origin_city, destination_city, is_active, created_at]
+
+    RouteInput:
+      type: object
+      properties:
+        operator_id:
+          type: string
+        name:
+          type: string
+        origin_city:
+          type: string
+        destination_city:
+          type: string
+        origin_lat:
+          type: number
+        origin_lng:
+          type: number
+        destination_lat:
+          type: number
+        destination_lng:
+          type: number
+        distance_km:
+          type: integer
+        duration_minutes:
+          type: integer
+        vehicle_type:
+          type: string
+      required: [operator_id, name, origin_city, destination_city]
+
+    RouteUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        origin_city:
+          type: string
+        destination_city:
+          type: string
+        distance_km:
+          type: integer
+        duration_minutes:
+          type: integer
+        vehicle_type:
+          type: string
+        is_active:
+          type: boolean
+
+    # ─── JOURNEY ───────────────────────────────────────────────
+    Journey:
+      type: object
+      properties:
+        id:
+          type: string
+        route_id:
+          type: string
+        operator_id:
+          type: string
+        journey_date:
+          type: string
+        departure_time:
+          type: string
+        arrival_time:
+          type: string
+        vehicle_number:
+          type: ["string", "null"]
+        seat_capacity:
+          type: ["integer", "null"]
+        booked_seats:
+          type: integer
+        status:
+          type: string
+          enum: [scheduled, active, completed, cancelled]
+        route_name:
+          type: ["string", "null"]
+        origin_city:
+          type: ["string", "null"]
+        destination_city:
+          type: ["string", "null"]
+        qr_scan_count:
+          type: integer
+        created_at:
+          type: string
+      required: [id, route_id, operator_id, journey_date, departure_time, arrival_time, booked_seats, status, qr_scan_count, created_at]
+
+    JourneyInput:
+      type: object
+      properties:
+        route_id:
+          type: string
+        operator_id:
+          type: string
+        journey_date:
+          type: string
+        departure_time:
+          type: string
+        arrival_time:
+          type: string
+        vehicle_number:
+          type: string
+        seat_capacity:
+          type: integer
+      required: [route_id, operator_id, journey_date, departure_time, arrival_time]
+
+    JourneyUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [scheduled, active, completed, cancelled]
+        vehicle_number:
+          type: string
+        seat_capacity:
+          type: integer
+
+    # ─── TICKET ────────────────────────────────────────────────
+    Ticket:
+      type: object
+      properties:
+        id:
+          type: string
+        journey_id:
+          type: string
+        operator_id:
+          type: string
+        seat_number:
+          type: ["string", "null"]
+        passenger_name:
+          type: string
+        passenger_phone:
+          type: ["string", "null"]
+        boarding_point:
+          type: ["string", "null"]
+        dropping_point:
+          type: ["string", "null"]
+        fare:
+          type: ["number", "null"]
+        qr_token:
+          type: string
+        qr_expires_at:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [active, used, expired, cancelled]
+        journey_play_activated:
+          type: boolean
+        activated_at:
+          type: ["string", "null"]
+        created_at:
+          type: string
+      required: [id, journey_id, operator_id, passenger_name, qr_token, status, journey_play_activated, created_at]
+
+    TicketInput:
+      type: object
+      properties:
+        journey_id:
+          type: string
+        operator_id:
+          type: string
+        seat_number:
+          type: string
+        passenger_name:
+          type: string
+        passenger_phone:
+          type: string
+        boarding_point:
+          type: string
+        dropping_point:
+          type: string
+        fare:
+          type: number
+      required: [journey_id, operator_id, passenger_name]
+
+    TicketUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [active, used, expired, cancelled]
+
+    TicketStats:
+      type: object
+      properties:
+        total:
+          type: integer
+        active:
+          type: integer
+        used:
+          type: integer
+        expired:
+          type: integer
+        cancelled:
+          type: integer
+      required: [total, active, used, expired, cancelled]
+
+    QrVerifyInput:
+      type: object
+      properties:
+        qr_token:
+          type: string
+      required: [qr_token]
+
+    QrVerifyResult:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        ticket:
+          $ref: "#/components/schemas/Ticket"
+        session:
+          $ref: "#/components/schemas/JourneySession"
+        error:
+          type: ["string", "null"]
+      required: [valid]
+
+    # ─── CONTENT PACKAGE ───────────────────────────────────────
+    ContentPackage:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        language:
+          type: ["string", "null"]
+        category:
+          type: string
+          enum: [movies, series, music, news, regional, kids]
+        thumbnail_url:
+          type: ["string", "null"]
+        duration_minutes:
+          type: ["integer", "null"]
+        is_free:
+          type: boolean
+        price_per_journey:
+          type: number
+        ott_partner:
+          type: ["string", "null"]
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+      required: [id, name, category, is_free, price_per_journey, is_active, created_at]
+
+    ContentPackageInput:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        language:
+          type: string
+        category:
+          type: string
+          enum: [movies, series, music, news, regional, kids]
+        thumbnail_url:
+          type: string
+        duration_minutes:
+          type: integer
+        is_free:
+          type: boolean
+        price_per_journey:
+          type: number
+        ott_partner:
+          type: string
+      required: [name, category]
+
+    ContentPackageUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        language:
+          type: string
+        category:
+          type: string
+          enum: [movies, series, music, news, regional, kids]
+        thumbnail_url:
+          type: string
+        duration_minutes:
+          type: integer
+        is_free:
+          type: boolean
+        price_per_journey:
+          type: number
+        ott_partner:
+          type: string
+        is_active:
+          type: boolean
+
+    # ─── BUSINESS ──────────────────────────────────────────────
+    Business:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+          enum: [restaurant, hotel, shop, tourism, fuel, pharmacy, atm, other]
+        description:
+          type: ["string", "null"]
+        logo_url:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        website:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        city:
+          type: ["string", "null"]
+        state:
+          type: ["string", "null"]
+        lat:
+          type: ["number", "null"]
+        lng:
+          type: ["number", "null"]
+        is_verified:
+          type: boolean
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+      required: [id, name, category, is_verified, is_active, created_at]
+
+    BusinessInput:
+      type: object
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+          enum: [restaurant, hotel, shop, tourism, fuel, pharmacy, atm, other]
+        description:
+          type: string
+        logo_url:
+          type: string
+        phone:
+          type: string
+        website:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+      required: [name, category]
+
+    BusinessUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        logo_url:
+          type: string
+        phone:
+          type: string
+        website:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+        is_active:
+          type: boolean
+
+    VerifyInput:
+      type: object
+      properties:
+        is_verified:
+          type: boolean
+      required: [is_verified]
+
+    BusinessStats:
+      type: object
+      properties:
+        total_impressions:
+          type: integer
+        total_clicks:
+          type: integer
+        ctr_pct:
+          type: number
+        budget_spent:
+          type: number
+        budget_remaining:
+          type: number
+        active_ads:
+          type: integer
+        daily_performance:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyMetric"
+      required: [total_impressions, total_clicks, ctr_pct, budget_spent, budget_remaining, active_ads, daily_performance]
+
+    # ─── AD ────────────────────────────────────────────────────
+    Ad:
+      type: object
+      properties:
+        id:
+          type: string
+        business_id:
+          type: string
+        title:
+          type: string
+        body:
+          type: ["string", "null"]
+        image_url:
+          type: ["string", "null"]
+        cta_text:
+          type: ["string", "null"]
+        cta_url:
+          type: ["string", "null"]
+        ad_type:
+          type: string
+          enum: [banner, interstitial, sponsored_card, push_notification]
+        target_cities:
+          type: array
+          items:
+            type: string
+        radius_km:
+          type: integer
+        budget:
+          type: ["number", "null"]
+        spent:
+          type: number
+        impressions:
+          type: integer
+        clicks:
+          type: integer
+        status:
+          type: string
+          enum: [draft, pending, active, paused, completed]
+        starts_at:
+          type: ["string", "null"]
+        ends_at:
+          type: ["string", "null"]
+        created_at:
+          type: string
+      required: [id, business_id, title, ad_type, spent, impressions, clicks, status, created_at]
+
+    AdInput:
+      type: object
+      properties:
+        business_id:
+          type: string
+        title:
+          type: string
+        body:
+          type: string
+        image_url:
+          type: string
+        cta_text:
+          type: string
+        cta_url:
+          type: string
+        ad_type:
+          type: string
+          enum: [banner, interstitial, sponsored_card, push_notification]
+        target_cities:
+          type: array
+          items:
+            type: string
+        radius_km:
+          type: integer
+        budget:
+          type: number
+        starts_at:
+          type: string
+        ends_at:
+          type: string
+      required: [business_id, title, ad_type]
+
+    AdUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        body:
+          type: string
+        image_url:
+          type: string
+        cta_text:
+          type: string
+        cta_url:
+          type: string
+        target_cities:
+          type: array
+          items:
+            type: string
+        radius_km:
+          type: integer
+        budget:
+          type: number
+        status:
+          type: string
+          enum: [draft, pending, active, paused, completed]
+        starts_at:
+          type: string
+        ends_at:
+          type: string
+
+    # ─── SESSION ───────────────────────────────────────────────
+    JourneySession:
+      type: object
+      properties:
+        id:
+          type: string
+        ticket_id:
+          type: ["string", "null"]
+        operator_id:
+          type: ["string", "null"]
+        journey_id:
+          type: ["string", "null"]
+        free_minutes_used:
+          type: integer
+        paid_minutes_purchased:
+          type: integer
+        total_minutes_watched:
+          type: integer
+        device_type:
+          type: ["string", "null"]
+        bandwidth_mode:
+          type: ["string", "null"]
+        started_at:
+          type: string
+        ended_at:
+          type: ["string", "null"]
+        passenger_name:
+          type: ["string", "null"]
+        seat:
+          type: ["string", "null"]
+        route:
+          type: ["string", "null"]
+        free_minutes_total:
+          type: integer
+      required: [id, free_minutes_used, paid_minutes_purchased, total_minutes_watched, started_at, free_minutes_total]
+
+    SessionInput:
+      type: object
+      properties:
+        ticket_id:
+          type: string
+        operator_id:
+          type: string
+        journey_id:
+          type: string
+        device_type:
+          type: string
+        bandwidth_mode:
+          type: string
+        passenger_name:
+          type: string
+        seat:
+          type: string
+        route:
+          type: string
+      required: [ticket_id]
+
+    SessionUpdate:
+      type: object
+      properties:
+        free_minutes_used:
+          type: integer
+        paid_minutes_purchased:
+          type: integer
+        total_minutes_watched:
+          type: integer
+        bandwidth_mode:
+          type: string
+        ended_at:
+          type: string
+
+    # ─── ANALYTICS ─────────────────────────────────────────────
+    DailyMetric:
+      type: object
+      properties:
+        date:
+          type: string
+        value:
+          type: number
+        value2:
+          type: ["number", "null"]
+      required: [date, value]
+
+    CategoryMetric:
+      type: object
+      properties:
+        name:
+          type: string
+        value:
+          type: number
+        color:
+          type: ["string", "null"]
+      required: [name, value]
+
+    RouteMetric:
+      type: object
+      properties:
+        route_name:
+          type: string
+        engagement:
+          type: number
+        sessions:
+          type: integer
+      required: [route_name, engagement, sessions]
+
+    PaymentSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        amount:
+          type: number
+        status:
+          type: string
+        created_at:
+          type: string
+      required: [id, type, amount, status, created_at]
+
+    PlatformAnalytics:
+      type: object
+      properties:
+        total_operators:
+          type: integer
+        total_journeys_this_month:
+          type: integer
+        total_travelers_this_month:
+          type: integer
+        total_qr_scans_today:
+          type: integer
+        platform_revenue_this_month:
+          type: number
+        content_sessions_hours:
+          type: number
+        operator_growth:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyMetric"
+        revenue_by_stream:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryMetric"
+        usage_by_state:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryMetric"
+        operators_by_type:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryMetric"
+      required: [total_operators, total_journeys_this_month, total_travelers_this_month, total_qr_scans_today, platform_revenue_this_month, content_sessions_hours, operator_growth, revenue_by_stream, usage_by_state, operators_by_type]
+
+    OperatorAnalytics:
+      type: object
+      properties:
+        daily_sessions:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyMetric"
+        sessions_by_route:
+          type: array
+          items:
+            $ref: "#/components/schemas/RouteMetric"
+        device_breakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryMetric"
+        content_categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryMetric"
+        language_breakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryMetric"
+        revenue_trend:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyMetric"
+        avg_session_minutes:
+          type: number
+        free_to_paid_conversion:
+          type: number
+        repeat_traveler_rate:
+          type: number
+      required: [daily_sessions, sessions_by_route, device_breakdown, content_categories, language_breakdown, revenue_trend, avg_session_minutes, free_to_paid_conversion, repeat_traveler_rate]
+
+    BusinessAnalytics:
+      type: object
+      properties:
+        funnel:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryMetric"
+        route_performance:
+          type: array
+          items:
+            $ref: "#/components/schemas/RouteMetric"
+        audience_cities:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryMetric"
+        daily_performance:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyMetric"
+      required: [funnel, route_performance, audience_cities, daily_performance]
+
+    # ─── PLAN ──────────────────────────────────────────────────
+    Plan:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          enum: [starter, growth, enterprise]
+        price_monthly:
+          type: ["number", "null"]
+        max_routes:
+          type: ["integer", "null"]
+        max_journeys_per_month:
+          type: ["integer", "null"]
+        analytics_access:
+          type: boolean
+        custom_branding:
+          type: boolean
+        priority_support:
+          type: boolean
+        api_access:
+          type: boolean
+      required: [id, name, analytics_access, custom_branding, priority_support, api_access]
+
+    PlanInput:
+      type: object
+      properties:
+        name:
+          type: string
+          enum: [starter, growth, enterprise]
+        price_monthly:
+          type: number
+        max_routes:
+          type: integer
+        max_journeys_per_month:
+          type: integer
+        analytics_access:
+          type: boolean
+        custom_branding:
+          type: boolean
+        priority_support:
+          type: boolean
+        api_access:
+          type: boolean
+      required: [name]
+
+    PlanUpdate:
+      type: object
+      properties:
+        price_monthly:
+          type: number
+        max_routes:
+          type: integer
+        max_journeys_per_month:
+          type: integer
+        analytics_access:
+          type: boolean
+        custom_branding:
+          type: boolean
+        priority_support:
+          type: boolean
+        api_access:
+          type: boolean
+
+    # ─── RECOMMENDATION ────────────────────────────────────────
+    Recommendation:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [food, hotel, attraction, content, ad]
+        entity_id:
+          type: ["string", "null"]
+        entity_name:
+          type: string
+        score:
+          type: number
+        reason:
+          type: ["string", "null"]
+        business:
+          $ref: "#/components/schemas/Business"
+        distance_km:
+          type: ["number", "null"]
+        is_sponsored:
+          type: boolean
+        created_at:
+          type: string
+      required: [id, type, entity_name, score, is_sponsored, created_at]

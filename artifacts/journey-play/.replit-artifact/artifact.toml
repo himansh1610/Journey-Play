@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "JourneyPlay"
+version = "1.0.0"
+id = "artifacts/journey-play"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21274
+
+[services.development]
+run = "pnpm --filter @workspace/journey-play run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/journey-play", "run", "build" ]
+publicDir = "artifacts/journey-play/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21274"
+BASE_PATH = "/"
